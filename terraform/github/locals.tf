@@ -1,0 +1,28 @@
+locals {
+  # このアカウントで Terraform が管理する repository は .github のみ。
+  repositories = {
+    ".github" = {
+      description = "Default community health files for tempenchi repositories"
+      visibility  = "public"
+      has_wiki    = false
+      auto_init   = true
+      rulesets = {
+        "default-branch-protection" = {
+          target           = "branch"
+          enforcement      = "active"
+          include_refs     = ["~DEFAULT_BRANCH"]
+          exclude_refs     = []
+          deletion         = true
+          non_fast_forward = true
+          pull_request = {
+            required_approving_review_count   = 0
+            dismiss_stale_reviews_on_push     = true
+            required_review_thread_resolution = true
+          }
+          # 初回 bootstrap apply 後に required check を有効化。
+          required_status_checks = ["terraform-validate"]
+        }
+      }
+    }
+  }
+}

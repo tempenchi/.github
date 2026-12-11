@@ -1,0 +1,24 @@
+---
+name: Terraform validation
+
+"on":
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform-validate:
+    name: terraform-validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+      - run: |
+          umask 077
+          terraform fmt -check -recursive terraform
+          terraform -chdir=terraform/github init -backend=false -input=false
+          terraform -chdir=terraform/github validate

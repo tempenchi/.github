@@ -1,0 +1,18 @@
+---
+name: Dependabot Auto Merge (reusable)
+
+"on":
+  # Dependabot の pull_request token は read-only のため、PR head を実行しない前提で write 権限を使う。
+  pull_request_target:
+
+permissions:
+  contents: write # auto-merge の予約に必要
+  pull-requests: write # PR の更新に必要
+
+jobs:
+  call-dependabot-auto-merge:
+    # Dependabot 以外の PR ではそもそも実体を呼び出さない
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    uses: tempenchi/.github/.github/workflows/dependabot-auto-merge.yml@<PIN_40_CHARACTER_COMMIT_SHA>
+    with:
+      merge_method: merge

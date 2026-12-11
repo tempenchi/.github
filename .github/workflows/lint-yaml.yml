@@ -1,0 +1,50 @@
+---
+name: Lint yaml
+
+"on":
+  push:
+  pull_request:
+  workflow_call:
+    inputs:
+      runner:
+        description: "ジョブを実行する runner ラベル。self-hosted 化する呼び出し側だけ上書きする。"
+        required: false
+        type: string
+        default: "ubuntu-latest"
+
+permissions:
+  contents: read
+
+jobs:
+  yamllint:
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    env:
+      YAMLLINT_CONFIG: .yamllint.yml
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Detect relevant changes
+        id: changed-files
+        uses: tj-actions/changed-files@v47
+        with:
+          files: |
+            **/*.yml
+            **/*.yaml
+
+      - name: Skip checks (no relevant changes)
+        if: steps.changed-files.outputs.any_changed != 'true'
+        run: echo "No YAML changes detected; skipping yamllint."
+
+      - name: Install yamllint
+        if: steps.changed-files.outputs.any_changed == 'true'
+        run: pip install yamllint
+
+      - name: Run yamllint
+        if: steps.changed-files.outputs.any_changed == 'true'
+        run: |
+          if [ -f "$YAMLLINT_CONFIG" ]; then
+            yamllint -c "$YAMLLINT_CONFIG" .
+          else
+            yamllint .
+          fi
