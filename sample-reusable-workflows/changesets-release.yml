@@ -1,0 +1,18 @@
+---
+name: Changesets Release (Reusable)
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    uses: tempenchi/.github/.github/workflows/changesets-release.yml@<PIN_40_CHARACTER_COMMIT_SHA>
+    with:
+      workdir: .
+      package_manager: pnpm
+    secrets:
+      PUSH_AND_RUN_WORKFLOW_TOKEN: ${{ secrets.PUSH_AND_RUN_WORKFLOW_TOKEN }}

@@ -1,0 +1,81 @@
+[project]
+name = "github"
+version = "0.1.0"
+description = "Manage Python Scripts for GitHub Actions"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "mypy>=2.4.1",
+  "ruff>=0.17.6",
+  "pytest>=9.2.0",
+  "vulture>=2.14",
+  "ty>=0.0.113",
+  "yamllint>=1.38.0",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+preview = true
+extend-exclude = ["sample_scripts/**"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "missing-copyright-notice",
+  "missing-trailing-comma",
+  # D系(Docstring)のポリシーは外部公開する部分は unignore していきたい
+  "undocumented-public-module", # パブリックモジュールの docstring がない
+  "undocumented-public-function", # パブリック関数の docstring がない
+  "incorrect-blank-line-before-class", # D211 と競合するため無効化
+  "multi-line-summary-second-line", # D212 と競合するため無効化
+  "missing-terminal-punctuation", # Docstring の最初の文がピリオドで終わっていない（日本語では意味がないため無効化）
+  "print", # print 文の使用を禁止
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+# 相対インポートを禁止し、絶対インポートを強制する
+ban-relative-imports = "all"
+
+[tool.ruff.lint.mccabe]
+# C901 を有効化する代わりに閾値を上げる
+max-complexity = 18
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = [".github/scripts"]
+exclude = ["sample_scripts/"]
+
+[tool.ty.environment]
+extra-paths = [".github/scripts"]
+
+[tool.ty.src]
+exclude = ["sample_scripts/"]
+
+[tool.pytest.ini_options]
+pythonpath = [".github/scripts"]
+
+[tool.rumdl]
+respect_gitignore = true
+exclude = [".claude/**"]
+disable = [
+  "MD013", # 行の長さは自由
+  "MD024", # 重複した見出しを許可
+  "MD025", # 複数のトップレベル見出しを許可
+  "MD033", # HTML タグを許可
+  "MD036", # 強調表示の過剰使用を許可
+  "MD041", # ファイルの最初の行を見出しにする必要なし
+]
+
+[tool.rumdl.MD009]
+strict = true

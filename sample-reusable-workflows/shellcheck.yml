@@ -1,0 +1,15 @@
+---
+name: ShellCheck (reusable)
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  call-common-shellcheck:
+    uses: tempenchi/.github/.github/workflows/shellcheck.yml@<PIN_40_CHARACTER_COMMIT_SHA>
+    secrets: inherit

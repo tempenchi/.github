@@ -1,0 +1,29 @@
+---
+name: Build Library (reusable)
+
+"on":
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      publish_package:
+        type: boolean
+        default: true
+        description: "true にすると GitHub Packages への publish を実行"
+
+permissions:
+  actions: read # 再利用ワークフローの取得に必要
+  contents: read # 再利用ワークフロー参照・チェックアウト用
+  packages: write # 再利用先での uv publish 用
+
+jobs:
+  call-common-build:
+    uses: tempenchi/.github/.github/workflows/build.yml@<PIN_40_CHARACTER_COMMIT_SHA>
+    with:
+      # workflow_dispatch 時は指定された値をそのまま使用し、push 時は true にフォールバック
+      # yamllint disable-line rule:line-length
+      publish_package: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.publish_package || github.event_name != 'workflow_dispatch' && true }}
+    secrets: inherit
