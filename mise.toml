@@ -7,6 +7,9 @@ yamllint = "1.38.0"
 "aqua:awslabs/git-secrets" = "1.3.0"
 "aqua:betterleaks/betterleaks" = "2.0.0-rc.18"
 
+[settings]
+idiomatic_version_file_enable_tools = ["python"]
+
 [tasks.init]
 description = "Terraform と開発環境を初期化する"
 shell = "bash -c"
