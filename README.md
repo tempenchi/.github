@@ -6,7 +6,7 @@ GitHub アカウント `tempenchi` の既定 community health files と共通 Gi
 
 個人アカウントの既定 community health files を提供する `.github` repository は public にします。Terraform は `tempenchi/.github` と `tempenchi-reel-ai` を管理します。`.github` は `auto_init = true` で GitHub account の初期 branch 設定に従って README と branch を作ります。branch 名は固定せず、ruleset の `~DEFAULT_BRANCH` が初期化済みの実際の default branch に適用されます。default-branch ruleset は PR を必須にし、branch deletion と force push を禁止します。approval は要求しないため、solo owner も PR 経由で自分の変更を merge できます。
 
-`tempenchi-reel-ai` は既存の `~/tempenchi/reel-ai` の Git 履歴を保つため、Terraform の `auto_init = false` で空の public repository として作ります。初回 bootstrap では、作成後に既存 repo の `main` だけを push します。`--all` や `--mirror` は使いません。`dist/`、`node_modules/`、`output/`、cache など Git ignore 対象は push に含めず、main に workflow と CI の check が載り、GitHub の check context を確認してから Terraform で default-branch ruleset を追加します。
+`tempenchi-reel-ai` は既存の `~/tempenchi/reel-ai` の Git 履歴を保つため、2 段階で Terraform 管理を開始します。まず `.github` の Terraform PR で repository entry を追加し、`auto_init = false` と `rulesets = {}` にして merge します。その設定で apply して空の public repository を作成した後、既存 repo から `main` だけを push します。`--all` や `--mirror` は使わず、`dist/`、`node_modules/`、`output/`、cache など Git ignore 対象も push に含めません。main 上で workflow が動き、GitHub Actions checks が成功したことを確認したら、2 回目の Terraform config change を PR で追加します。この変更で active default-branch ruleset を有効化し、merge 後に apply します。required checks は `test`、`yamllint`、`shellcheck`、`Landscape and portrait render smoke (ubuntu-24.04, mise ffmpeg)`、`Playwright E2E (ubuntu-24.04, Chromium)` です。通常の final config は [`terraform/github/locals.tf`](terraform/github/locals.tf) の active ruleset です。
 
 ```sh
 cd ~/tempenchi/reel-ai
