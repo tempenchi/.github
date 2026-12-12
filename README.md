@@ -4,7 +4,15 @@ GitHub アカウント `tempenchi` の既定 community health files と共通 Gi
 
 ## Repository 設定
 
-個人アカウントの既定 community health files を提供する `.github` repository は public にします。Terraform は `tempenchi/.github` のみを管理し、`auto_init = true` で GitHub account の初期 branch 設定に従って README と branch を作ります。branch 名は固定せず、ruleset の `~DEFAULT_BRANCH` が初期化済みの実際の default branch に適用されます。default-branch ruleset は PR を必須にし、branch deletion と force push を禁止します。approval は要求しないため、solo owner も PR 経由で自分の変更を merge できます。
+個人アカウントの既定 community health files を提供する `.github` repository は public にします。Terraform は `tempenchi/.github` と `tempenchi-reel-ai` を管理します。`.github` は `auto_init = true` で GitHub account の初期 branch 設定に従って README と branch を作ります。branch 名は固定せず、ruleset の `~DEFAULT_BRANCH` が初期化済みの実際の default branch に適用されます。default-branch ruleset は PR を必須にし、branch deletion と force push を禁止します。approval は要求しないため、solo owner も PR 経由で自分の変更を merge できます。
+
+`tempenchi-reel-ai` は既存の `~/tempenchi/reel-ai` の Git 履歴を保つため、Terraform の `auto_init = false` で空の public repository として作ります。初回 bootstrap では、作成後に既存 repo の `main` だけを push します。`--all` や `--mirror` は使いません。`dist/`、`node_modules/`、`output/`、cache など Git ignore 対象は push に含めず、main に workflow と CI の check が載り、GitHub の check context を確認してから Terraform で default-branch ruleset を追加します。
+
+```sh
+cd ~/tempenchi/reel-ai
+git remote add origin https://github.com/tempenchi/tempenchi-reel-ai.git
+git push --set-upstream origin main
+```
 
 ## Terraform
 
@@ -25,7 +33,7 @@ mise run init
 mise run terra-plan
 ```
 
-plan で owner が `tempenchi`、repository が `.github` のみであることと、main protection rule が意図どおりであることを確認してから `mise run terra-apply` を実行してください。terraform init を含め、操作前の backup gate を通すため Terraform の operation には mise task を使ってください。作業後は `unset GITHUB_TOKEN` を実行します。
+plan で owner が `tempenchi`、管理対象が `.github` と `tempenchi-reel-ai` のみであること、`.github` の main protection rule が意図どおりであることを確認してから `mise run terra-apply` を実行してください。`tempenchi-reel-ai` の初回作成では `auto_init = false` によって既存の local Git 履歴を保ちます。terraform init を含め、操作前の backup gate を通すため Terraform の operation には mise task を使ってください。作業後は `unset GITHUB_TOKEN` を実行します。
 
 ### Local state の保護と backup
 

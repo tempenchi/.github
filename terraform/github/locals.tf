@@ -1,5 +1,5 @@
 locals {
-  # このアカウントで Terraform が管理する repository は .github のみ。
+  # このアカウントで Terraform が管理する repository。
   repositories = {
     ".github" = {
       description = "Default community health files for tempenchi repositories"
@@ -23,6 +23,13 @@ locals {
           required_status_checks = ["terraform-validate"]
         }
       }
+    }
+    "tempenchi-reel-ai" = {
+      description = "Reel-AI video editing and rendering toolkit"
+      visibility  = "public"
+      has_wiki    = false
+      auto_init   = false
+      rulesets    = {}
     }
   }
 }
