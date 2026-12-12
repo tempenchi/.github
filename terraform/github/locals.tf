@@ -2,10 +2,11 @@ locals {
   # このアカウントで Terraform が管理する repository。
   repositories = {
     ".github" = {
-      description = "Default community health files for tempenchi repositories"
-      visibility  = "public"
-      has_wiki    = false
-      auto_init   = true
+      description      = "Default community health files for tempenchi repositories"
+      visibility       = "public"
+      has_wiki         = false
+      auto_init        = true
+      allow_auto_merge = true
       rulesets = {
         "default-branch-protection" = {
           target           = "branch"
@@ -25,10 +26,11 @@ locals {
       }
     }
     "tempenchi-reel-ai" = {
-      description = "Reel-AI video editing and rendering toolkit"
-      visibility  = "public"
-      has_wiki    = false
-      auto_init   = false
+      description      = "Reel-AI video editing and rendering toolkit"
+      visibility       = "public"
+      has_wiki         = false
+      auto_init        = false
+      allow_auto_merge = true
       rulesets = {
         "default-branch-protection" = {
           target           = "branch"
