@@ -29,7 +29,28 @@ locals {
       visibility  = "public"
       has_wiki    = false
       auto_init   = false
-      rulesets    = {}
+      rulesets = {
+        "default-branch-protection" = {
+          target           = "branch"
+          enforcement      = "active"
+          include_refs     = ["~DEFAULT_BRANCH"]
+          exclude_refs     = []
+          deletion         = true
+          non_fast_forward = true
+          pull_request = {
+            required_approving_review_count   = 0
+            dismiss_stale_reviews_on_push     = true
+            required_review_thread_resolution = true
+          }
+          required_status_checks = [
+            "test",
+            "yamllint",
+            "shellcheck",
+            "Landscape and portrait render smoke (ubuntu-24.04, mise ffmpeg)",
+            "Playwright E2E (ubuntu-24.04, Chromium)",
+          ]
+        }
+      }
     }
   }
 }
